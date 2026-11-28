@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>微信公众号一键排版工具 - 排版样式一键复制到公众号</title>
-<meta name="description" content="微信公众号一键排版工具：粘贴文稿实时预览成稿，一键复制内容与样式，直接粘进公众号编辑器不丢格式。六套主题可调字号行高段距，支持 Markdown，免费在线使用。" />
-<meta name="keywords" content="微信公众号排版,公众号一键排版,公众号排版工具,微信公众号编辑器,公众号图文排版,Markdown转公众号,公众号样式复制,公众号推文排版,微信公众号一键排版工具,富文本复制到公众号,公众号排版模板,公众号排版美化" />
+<title>微信公众号一键排版工具 - 17wanshua.cn排版样式一键复制到公众号</title>
+<meta name="description" content="微信公众号一键排版工具17wanshua.cn：粘贴文稿实时预览成稿，一键复制内容与样式，直接粘进公众号编辑器不丢格式。六套主题可调字号行高段距，支持 Markdown，免费在线使用。" />
+<meta name="keywords" content="一键排版,微信公众号排版,公众号一键排版,公众号排版工具,微信公众号编辑器,公众号图文排版,Markdown转公众号,公众号样式复制,公众号推文排版,微信公众号一键排版工具,富文本复制到公众号,公众号排版模板,公众号排版美化,一起玩耍" />
 <script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
 <style>
   :root{
@@ -16,6 +16,8 @@
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
+  a{text-decoration:none;transition:color .2s;}
+  a:hover{color:#07C160 !important;}
   body{
     margin:0;
     min-height:100vh;
@@ -303,15 +305,13 @@ await copyRich(article.html);
   <header class="sticky top-0 z-40 border-b border-black/5 bg-white/80 backdrop-blur-xl">
     <div class="mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-3 px-5 py-3">
       <div class="flex items-center gap-3">
-        <span class="grid h-[38px] w-[38px] place-items-center rounded-[13px]" style="background:linear-gradient(135deg,#07C160,#0AA85C);box-shadow:0 12px 24px -14px rgba(7,193,96,1)">
-          <svg viewBox="0 0 24 24" class="h-[20px] w-[20px] shrink-0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/>
-          </svg>
-        </span>
-        <div>
-          <p class="text-[17px] font-bold leading-none tracking-tight text-slate-900">排版工坊</p>
-          <p class="mt-[5px] text-[12px] leading-none text-slate-500">微信公众号一键排版</p>
-        </div>
+        <a href="https://paiban.17wanshua.cn" class="flex items-center gap-3 no-underline">
+          <img src="https://paiban.17wanshua.cn/img/logo.png" alt="一起玩耍排版工具" class="h-[38px] w-[38px] rounded-[13px] object-cover" style="box-shadow:0 12px 24px -14px rgba(7,193,96,1)" />
+          <div>
+            <p class="text-[17px] font-bold leading-none tracking-tight text-slate-900">一起玩耍 · 排版工坊</p>
+            <p class="mt-[5px] text-[12px] leading-none text-slate-500">微信公众号一键排版</p>
+          </div>
+        </a>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="btnSample" class="btn-ghost" type="button">载入示例</button>
@@ -638,9 +638,17 @@ await copyRich(article.html);
   </section>
 
   <footer class="border-t border-black/5 bg-white/70 px-5 py-7 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-3">
-      <p class="text-[13px] text-slate-500">排版工坊 · 内容与预览全部在本地完成，无需注册</p>
-      <p class="mono text-[12px] text-slate-400">快捷键 Ctrl / ⌘ + Enter 一键复制</p>
+    <div class="mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-1 text-[13px]">
+        <a href="https://blog.17wanshua.cn" style="padding-right:15px;color:#475467;text-decoration:none;" target="_blank" rel="noopener noreferrer">一起玩耍_博客</a>
+        <a href="https://paiban.17wanshua.cn" style="padding-right:15px;color:#475467;text-decoration:none;">一起玩耍_排版工具</a>
+        <a href="https://paiban.17wanshua.cn/gzh.html" style="padding-right:15px;color:#475467;text-decoration:none;">微信公众号一键排版工具</a>
+        <a href="https://paiban.17wanshua.cn/fengmian.html" style="padding-right:15px;color:#475467;text-decoration:none;">微信公众号封面生成器</a>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="text-[12px] text-slate-400 no-underline hover:text-slate-600">沪ICP备19020392号</a>
+        <p class="mono text-[12px] text-slate-400">快捷键 Ctrl / ⌘ + Enter 一键复制</p>
+      </div>
     </div>
   </footer>
 </div>
@@ -933,13 +941,94 @@ await copyRich(article.html);
   }
 
   /* ---------------- 块级渲染 ---------------- */
-  function para(obj){
+  /* ---------------- 纯文本智能结构识别 ---------------- */
+  function plainTextToBlocks(src){
+    var lines = String(src).replace(/\r\n?/g,'\n').split('\n');
+    var blocks = [];
+    var i = 0;
+    while(i < lines.length){
+      var raw = lines[i];
+      var t = raw.trim();
+      if(!t){ i++; continue; }
+
+      /* 引用：以 > 开头，或连续以全角空格/两个空格开头的行 */
+      if(/^\s*>\s?/.test(raw) || /^[\s\u3000]{2,}/.test(raw)){
+        var qbuf = [];
+        while(i < lines.length){
+          var ql = lines[i];
+          var qt = ql.trim();
+          if(!qt){ i++; break; }
+          if(!/^\s*>\s?/.test(ql) && !/^[\s\u3000]{2,}/.test(ql)){ break; }
+          qbuf.push(ql.replace(/^\s*>\s?/, '').replace(/^[\s\u3000]+/, ''));
+          i++;
+        }
+        if(qbuf.length){ blocks.push({type:'quote', text:qbuf.join('\n')}); }
+        continue;
+      }
+
+      /* 有序列表：以 数字+./、开头 */
+      if(/^\s*\d+[.、)]\s+/.test(raw)){
+        var ol = [];
+        while(i < lines.length && /^\s*\d+[.、)]\s+/.test(lines[i])){
+          ol.push(lines[i].replace(/^\s*\d+[.、)]\s+/, ''));
+          i++;
+          while(i < lines.length && lines[i].trim() && !/^\s*\d+[.、)]\s+/.test(lines[i]) && !isBlockStart(lines[i])){
+            ol[ol.length-1] += ' ' + lines[i].trim();
+            i++;
+          }
+        }
+        if(ol.length){ blocks.push({type:'list', ordered:true, items:ol}); }
+        continue;
+      }
+
+      /* 无序列表：以 -、*、• 开头 */
+      if(/^\s*[-*•]\s+/.test(raw)){
+        var ul = [];
+        while(i < lines.length && /^\s*[-*•]\s+/.test(lines[i])){
+          ul.push(lines[i].replace(/^\s*[-*•]\s+/, ''));
+          i++;
+          while(i < lines.length && lines[i].trim() && !/^\s*[-*•]\s+/.test(lines[i]) && !isBlockStart(lines[i])){
+            ul[ul.length-1] += ' ' + lines[i].trim();
+            i++;
+          }
+        }
+        if(ul.length){ blocks.push({type:'list', ordered:false, items:ul}); }
+        continue;
+      }
+
+      /* 标题：单独成行、长度≤22字，不以标点结尾，且下一行要么空要么结束 */
+      if(t.length <= 22 && !/[。！？,，.、；;]$/.test(t) && (i + 1 >= lines.length || !lines[i+1].trim())){
+        /* 第一行如果短、像标题，按一级大标题处理 */
+        if(blocks.length === 0){
+          blocks.push({type:'h', level:1, text:t});
+        } else {
+          blocks.push({type:'h', level:2, text:t});
+        }
+        i++;
+        continue;
+      }
+
+      /* 普通段落：按空行分段 */
+      var pbuf = [t];
+      i++;
+      while(i < lines.length && lines[i].trim() &&
+            !/^\s*>\s?/.test(lines[i]) && !/^[\s\u3000]{2,}/.test(lines[i]) &&
+            !/^\s*\d+[.、)]\s+/.test(lines[i]) && !/^\s*[-*•]\s+/.test(lines[i])){
+        pbuf.push(lines[i].trim());
+        i++;
+      }
+      blocks.push({type:'p', text:pbuf.join('\n')});
+    }
+    return blocks;
+  }
+
+  function para(obj, T){
     var base = {
       margin: '0 0 ' + state.paraSpacing + 'px',
       'font-size': state.fontSize + 'px',
       'line-height': state.lineHeight,
       'letter-spacing': state.letterSpacing + 'px',
-      color: '#3F3F3F',
+      color: T.text,
       'text-align': 'left',
       'text-indent': state.indent ? '2em' : '0'
     };
@@ -989,7 +1078,7 @@ await copyRich(article.html);
 
   function renderParagraph(text, T){
     var body = inline(text, T).replace(/\n/g, '<br/>');
-    return '<p style="' + para() + '">' + body + '</p>';
+    return '<p style="' + para(null, T) + '">' + body + '</p>';
   }
 
   function renderQuote(text, T){
@@ -1114,7 +1203,7 @@ await copyRich(article.html);
     }
 
     var blocks = (state.mode === 'text')
-      ? src.replace(/\r\n?/g,'\n').split(/\n{2,}/).map(function(s){ return s.trim(); }).filter(Boolean).map(function(s){ return {type:'p', text:s}; })
+      ? plainTextToBlocks(src)
       : mdToBlocks(src);
 
     var num = 0, title = '';
@@ -1211,6 +1300,14 @@ await copyRich(article.html);
     Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(el){
       el.setAttribute('aria-pressed', el.getAttribute('data-mode') === state.mode ? 'true' : 'false');
     });
+    /* 根据模式切换 placeholder */
+    var editorEl = $('#editor');
+    var placeholders = {
+      md: '把写好的 Markdown 稿子粘进来，支持 # 标题、**加粗**、- 列表、> 引用、代码块和表格',
+      text: '纯文本模式：短行单独放会自动识别为小标题；数字+点开头自动成列表；开头加两个空格或 > 自动成引用',
+      html: '粘贴已排版好的 HTML 片段，工具会清洗成公众号兼容格式'
+    };
+    editorEl.setAttribute('placeholder', placeholders[state.mode] || placeholders.md);
     /* 预览宽度 */
     Array.prototype.forEach.call(document.querySelectorAll('[data-w]'), function(el){
       el.setAttribute('aria-pressed', parseInt(el.getAttribute('data-w'), 10) === state.width ? 'true' : 'false');
