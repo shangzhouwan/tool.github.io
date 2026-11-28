@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>微信公众号一键排版工具 - 排版样式一键复制到公众号</title>
+<meta name="description" content="微信公众号一键排版工具：粘贴文稿实时预览成稿，一键复制内容与样式，直接粘进公众号编辑器不丢格式。六套主题可调字号行高段距，支持 Markdown，免费在线使用。" />
+<meta name="keywords" content="微信公众号排版,公众号一键排版,公众号排版工具,微信公众号编辑器,公众号图文排版,Markdown转公众号,公众号样式复制,公众号推文排版,微信公众号一键排版工具,富文本复制到公众号,公众号排版模板,公众号排版美化" />
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<style>
+  :root{
+    --brand:#07C160;
+    --brand-rgb:7,193,96;
+    --ink:#101828;
+    --line:rgba(16,24,40,.09);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',sans-serif;
+    background:
+      radial-gradient(circle at 8% 2%, rgba(var(--brand-rgb),.14), transparent 40%),
+      radial-gradient(circle at 94% 0%, rgba(46,134,222,.13), transparent 36%),
+      linear-gradient(180deg,#F2F8F4 0%, #FFFFFF 32%, #F5F8FA 100%);
+    background-attachment:fixed;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:radial-gradient(rgba(16,24,40,.055) 1px, transparent 1px);
+    background-size:24px 24px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.3) 52%,transparent 86%);
+    mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.3) 52%,transparent 86%);
+  }
+  .shell{position:relative;z-index:1}
+  .display{font-family:'Songti SC','STSong','SimSun',serif}
+  .mono{font-family:'SF Mono','Menlo','Consolas','Courier New',monospace}
+
+  .panel{
+    background:rgba(255,255,255,.92);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:0 24px 50px -40px rgba(16,24,40,.55);
+    backdrop-filter:blur(10px);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;
+  }
+  .panel-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;margin:0;color:#0F172A}
+  .panel-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap;
+  }
+  .step-badge{
+    width:22px;height:22px;flex:0 0 22px;border-radius:8px;
+    background:linear-gradient(135deg,#07C160,#22C55E);color:#fff;
+    font-size:12px;font-weight:700;display:grid;place-items:center;
+  }
+
+  .editor{
+    width:100%;height:512px;resize:vertical;
+    border:0;outline:none;background:transparent;display:block;
+    padding:16px;font-size:14.5px;line-height:1.8;color:#1F2937;
+    font-family:'SF Mono','Menlo','Consolas','Courier New',monospace;
+    letter-spacing:.2px;
+  }
+  .editor::placeholder{color:#9AA5B1}
+
+  .seg{display:inline-flex;padding:3px;gap:2px;background:#F1F3F5;border-radius:11px}
+  .seg-btn{
+    border:0;background:transparent;border-radius:8px;padding:5px 11px;
+    font-size:12.5px;color:#5A6673;cursor:pointer;transition:.2s;font-weight:500;
+  }
+  .seg-btn:hover{color:#0F172A}
+  .seg-btn[aria-pressed="true"]{background:#fff;color:#0F172A;font-weight:700;box-shadow:0 1px 3px rgba(16,24,40,.16)}
+
+  .btn-primary{
+    border:0;cursor:pointer;color:#fff;font-weight:700;font-size:14px;
+    min-width:196px;justify-content:center;
+    padding:10px 18px;border-radius:13px;
+    background:linear-gradient(135deg,#07C160,#0AA85C);
+    box-shadow:0 12px 24px -12px rgba(7,193,96,.85);
+    transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, background .2s;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 16px 28px -14px rgba(7,193,96,.95)}
+  .btn-primary:active{transform:translateY(0) scale(.985)}
+  .btn-primary[data-state="done"]{background:linear-gradient(135deg,#0F9D58,#0B8A4B)}
+  .btn-primary[data-state="fail"]{background:linear-gradient(135deg,#E5484D,#C93A3F)}
+
+  .btn-ghost{
+    border:1px solid rgba(16,24,40,.12);background:rgba(255,255,255,.8);
+    color:#344054;font-size:13px;font-weight:600;cursor:pointer;
+    padding:9px 14px;border-radius:11px;transition:.18s;white-space:nowrap;
+  }
+  .btn-ghost:hover{border-color:rgba(var(--brand-rgb),.6);color:#0F172A;background:#fff}
+
+  .mini-btn{
+    border:1px solid rgba(16,24,40,.12);background:#fff;color:#475467;
+    font-size:12.5px;font-weight:600;cursor:pointer;padding:5px 11px;border-radius:9px;transition:.18s;
+  }
+  .mini-btn:hover{border-color:rgba(var(--brand-rgb),.6);color:#0F172A}
+
+  .theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .theme-card{
+    position:relative;border:1.5px solid rgba(16,24,40,.09);background:#fff;
+    border-radius:12px;padding:9px 8px 8px;cursor:pointer;text-align:left;transition:.2s;
+  }
+  .theme-card:hover{border-color:rgba(var(--brand-rgb),.5);transform:translateY(-1px)}
+  .theme-card[aria-pressed="true"]{border-color:var(--brand);background:#F2FCF7;box-shadow:0 8px 18px -14px rgba(7,193,96,1)}
+  .theme-card[aria-pressed="true"]::after{
+    content:'✓';position:absolute;top:6px;right:7px;width:14px;height:14px;border-radius:50%;
+    background:var(--brand);color:#fff;font-size:10px;display:grid;place-items:center;line-height:1;
+  }
+  .theme-name{font-size:12.5px;font-weight:700;color:#0F172A;display:block;margin-top:6px}
+  .theme-desc{font-size:11px;color:#8A94A6;display:block;margin-top:2px}
+  .theme-bar{display:flex;gap:2px;align-items:flex-end;height:14px}
+  .theme-bar i{display:block;border-radius:2px}
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    border:1px solid rgba(16,24,40,.12);background:#fff;border-radius:999px;
+    padding:5px 11px;font-size:12.5px;color:#475467;cursor:pointer;transition:.18s;font-weight:500;
+  }
+  .chip:hover{border-color:rgba(var(--brand-rgb),.55);color:#0F172A}
+  .chip[aria-pressed="true"]{background:#0F172A;border-color:#0F172A;color:#fff;font-weight:600}
+
+  .field-label{font-size:12px;font-weight:700;color:#667085;letter-spacing:.4px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+  .field-label b{color:var(--brand);font-size:13px}
+  .field-block{padding:14px 16px 4px}
+  .field-block + .field-block{border-top:1px dashed rgba(16,24,40,.08)}
+
+  .range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:#E7EBEF;outline:none;margin:0 0 4px;cursor:pointer}
+  .range::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;
+    border:3px solid var(--brand);box-shadow:0 2px 6px rgba(7,193,96,.45);cursor:pointer;
+  }
+  .range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--brand);cursor:pointer}
+  .range:focus-visible{outline:2px solid rgba(var(--brand-rgb),.5);outline-offset:4px}
+
+  .swatch{width:26px;height:26px;border-radius:9px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(16,24,40,.16);cursor:pointer;padding:0;transition:.16s}
+  .swatch:hover{transform:translateY(-1px)}
+  .swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--brand)}
+
+  .text-input{
+    width:100%;border:1px solid rgba(16,24,40,.14);border-radius:10px;
+    padding:8px 11px;font-size:13.5px;color:#1F2937;outline:none;background:#fff;
+    font-family:inherit;
+  }
+  .text-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(var(--brand-rgb),.16)}
+
+  .switch-row{display:flex;align-items:center;gap:9px;font-size:13px;color:#344054;font-weight:600;cursor:pointer}
+  .switch-row input{width:16px;height:16px;accent-color:var(--brand);cursor:pointer;margin:0}
+
+  .phone{
+    width:min(100%,var(--pw,375px));margin:0 auto;background:#fff;
+    border-radius:28px;border:1px solid rgba(16,24,40,.1);
+    box-shadow:0 28px 54px -34px rgba(16,24,40,.6),0 2px 8px rgba(16,24,40,.05);
+    overflow:hidden;transition:width .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .phone-status{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 20px 4px;font-size:11px;font-weight:700;color:#111827;
+  }
+  .phone-body{height:498px;overflow-y:auto;overflow-x:hidden;padding:0 18px 26px;background:#fff}
+  .phone-body::-webkit-scrollbar{width:4px}
+  .phone-body::-webkit-scrollbar-thumb{background:rgba(16,24,40,.16);border-radius:4px}
+  .phone-body::-webkit-scrollbar-track{background:transparent}
+
+  .tl{position:relative;display:grid}
+  .tl-item{position:relative;display:flex;gap:16px;padding:0 0 26px}
+  .tl-item::before{
+    content:'';position:absolute;left:15px;top:38px;bottom:6px;width:2px;
+    background:linear-gradient(180deg,rgba(var(--brand-rgb),.5),rgba(var(--brand-rgb),.05));
+  }
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item:last-child::before{display:none}
+  .tl-num{
+    width:32px;height:32px;flex:0 0 32px;border-radius:11px;display:grid;place-items:center;
+    font-weight:800;font-size:14px;color:#fff;
+    background:linear-gradient(135deg,#07C160,#0AA85C);
+    box-shadow:0 10px 20px -12px rgba(7,193,96,1);
+  }
+
+  .rule-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;min-width:600px}
+  .rule-table th{
+    text-align:left;padding:12px 14px;background:#F5F8FA;color:#344054;
+    font-weight:700;font-size:12.5px;letter-spacing:.3px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  .rule-table td{padding:12px 14px;border-bottom:1px solid var(--line);color:#475467;vertical-align:top;line-height:1.65}
+  .rule-table tr:last-child td{border-bottom:0}
+  .rule-table code{background:#F1F3F5;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#B42318;font-family:'SF Mono','Menlo',Consolas,monospace}
+  .tag-ok{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#067647;background:#ECFDF3;border:1px solid #ABEFC6;border-radius:999px;padding:2px 9px;white-space:nowrap}
+
+  .faq{border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 16px;transition:.2s}
+  .faq + .faq{margin-top:10px}
+  .faq[open]{background:#FBFDFC;border-color:rgba(var(--brand-rgb),.4)}
+  .faq summary{
+    list-style:none;cursor:pointer;padding:15px 0;font-size:15px;font-weight:600;color:#0F172A;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{
+    content:'+';flex:0 0 22px;height:22px;border-radius:7px;background:#F1F3F5;color:#475467;
+    display:grid;place-items:center;font-size:15px;font-weight:700;line-height:1;
+  }
+  .faq[open] summary::after{content:'–';background:rgba(var(--brand-rgb),.14);color:#067647}
+  .faq-body{margin:0 0 15px;font-size:14.5px;line-height:1.78;color:#475467}
+
+  .metric-card{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;
+    box-shadow:0 18px 40px -36px rgba(16,24,40,.7);
+  }
+  .metric-num{font-size:38px;font-weight:800;line-height:1;color:#0F172A;letter-spacing:-1px}
+  .metric-num span{font-size:16px;font-weight:700;color:var(--brand);margin-left:3px;letter-spacing:0}
+
+  .hero-card{
+    background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;box-shadow:0 24px 50px -42px rgba(16,24,40,.9);
+  }
+  .code-demo{
+    background:#0F172A;color:#C7F5DA;border-radius:10px;padding:10px 12px;
+    font-size:11.5px;line-height:1.7;overflow-x:auto;margin:0;
+    font-family:'SF Mono','Menlo','Consolas','Courier New',monospace;
+    white-space:pre;
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+    background:#0F172A;color:#fff;font-size:13.5px;font-weight:600;
+    padding:11px 20px;border-radius:12px;box-shadow:0 18px 40px -18px rgba(16,24,40,.9);
+    opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,.8,.2,1);z-index:80;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes rise{from{opacity:.92;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .62s cubic-bezier(.2,.8,.2,1) both}
+  .stagger > *{animation:rise .62s cubic-bezier(.2,.8,.2,1) both}
+  .stagger > *:nth-child(1){animation-delay:.04s}
+  .stagger > *:nth-child(2){animation-delay:.1s}
+  .stagger > *:nth-child(3){animation-delay:.16s}
+  .stagger > *:nth-child(4){animation-delay:.22s}
+  .stagger > *:nth-child(5){animation-delay:.28s}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<script type="text/markdown" id="sampleSrc"># 一篇推文的排版，其实只要三步
+
+稿子写完，真正的消耗往往在最后一步：字号、行距、配色来回调。这份排版把参数一次定好，之后只剩粘贴这一个动作。
+
+![干净的写作桌面](http://pic.rmb.bdstatic.com/bjh/news/ae1953f486514e5ce5119745dd77e2f8.png)
+
+## 一、为什么粘进公众号就掉格式
+
+公众号编辑器是一台严格的样式过滤器：它删掉平台不认的写法，再顺手重写一部分文字样式。
+
+> 只有写在元素自身 style 属性里的样式，才会跟着内容一起进入公众号后台。
+
+会被过滤掉的常见写法有：
+
+- 用类名承载样式，样式表在粘贴时整块消失
+- 用容器标签做布局，粘贴后标签被改写或丢弃
+- 用变量和媒体查询，在手机上取不到任何值
+
+## 二、参数一次定好，之后不用再调
+
+正文 16 号、行高 1.75 倍、字间距 1 像素，是手机阅读最舒服的一组数值。
+
+| 位置 | 字号 | 颜色 |
+| --- | --- | --- |
+| 正文 | 16px | #3F3F3F |
+| 小标题 | 17px | #141414 |
+| 注释 | 13px | #8A8A8A |
+
+调整时记住两条经验：行高跟着字号一起放大；段间距要大于行高，段落之间才有呼吸感。
+
+## 三、代码和引用怎么排
+
+行内提到命令时用等宽字体标注，例如 `npm run build`；整段代码则放进独立的浅色块里：
+
+```js
+const article = render(source, theme);
+await copyRich(article.html);
+```
+
+---
+
+排版不是炫技。参数统一、层级清楚、留白得当，读者就会一路读完。
+</script>
+
+<div class="shell">
+
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="sticky top-0 z-40 border-b border-black/5 bg-white/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-3 px-5 py-3">
+      <div class="flex items-center gap-3">
+        <span class="grid h-[38px] w-[38px] place-items-center rounded-[13px]" style="background:linear-gradient(135deg,#07C160,#0AA85C);box-shadow:0 12px 24px -14px rgba(7,193,96,1)">
+          <svg viewBox="0 0 24 24" class="h-[20px] w-[20px] shrink-0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+        </span>
+        <div>
+          <p class="text-[17px] font-bold leading-none tracking-tight text-slate-900">排版工坊</p>
+          <p class="mt-[5px] text-[12px] leading-none text-slate-500">微信公众号一键排版</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnSample" class="btn-ghost" type="button">载入示例</button>
+        <button id="btnExport" class="btn-ghost" type="button">导出 HTML</button>
+        <button id="btnCopy" class="btn-primary" type="button" data-state="">
+          <svg viewBox="0 0 24 24" class="h-[17px] w-[17px] shrink-0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+          </svg>
+          <span id="copyLabel">一键复制到公众号</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== Hero ===================== -->
+  <section class="mx-auto max-w-[1560px] px-5 pb-6 pt-8">
+    <div class="grid items-end gap-7 lg:grid-cols-[1.35fr_1fr]">
+      <div class="rise">
+        <p class="mono text-[11px] font-bold uppercase tracking-[.28em] text-[#0AA85C]">markdown → 公众号</p>
+        <h1 class="display mt-3 text-[31px] font-bold leading-[1.18] text-slate-900 md:text-[44px]">
+          粘贴内容，一键变成<br class="hidden sm:block" />公众号能认的排版
+        </h1>
+        <p class="mt-4 max-w-[620px] text-[15px] leading-relaxed text-slate-600 md:text-[16px]">
+          左边写 Markdown，右边实时看成稿。所有样式逐个写进元素的 style 属性，绕开公众号的过滤规则，复制过去基本不掉格式。
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="rounded-full border border-[#ABEFC6] bg-[#ECFDF3] px-3 py-[6px] text-[12.5px] font-semibold text-[#067647]">样式内联 · 粘进后台不变形</span>
+          <span class="rounded-full border border-[#C7D7FE] bg-[#EFF4FF] px-3 py-[6px] text-[12.5px] font-semibold text-[#1E4FCC]">六套主题 · 一秒换肤</span>
+          <span class="rounded-full border border-[#FEDF89] bg-[#FFFAEB] px-3 py-[6px] text-[12.5px] font-semibold text-[#B54708]">纯前端运行 · 内容不外传</span>
+        </div>
+      </div>
+      <div class="hero-card rise hidden lg:block">
+        <p class="text-[12px] font-bold tracking-wide text-slate-500">进入公众号后仍然生效的写法</p>
+        <pre class="code-demo mt-3">&lt;p style="font-size:16px;line-height:1.75;color:#3f3f3f;"&gt;
+  &lt;strong style="font-weight:bold;"&gt;重点&lt;/strong&gt;
+&lt;/p&gt;</pre>
+        <p class="mt-3 text-[13px] leading-relaxed text-slate-500">样式挂在元素自己身上，不依赖样式表、类名和外部文件，所以粘贴后不会被剥掉。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 工作台 ===================== -->
+  <section class="mx-auto max-w-[1560px] px-5 pb-10">
+    <div class="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_420px_318px]">
+
+      <!-- 编辑区 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title"><span class="step-badge">1</span>内容输入</h2>
+          <div class="seg" role="group" aria-label="输入格式">
+            <button class="seg-btn" type="button" data-mode="md" aria-pressed="true">Markdown</button>
+            <button class="seg-btn" type="button" data-mode="text" aria-pressed="false">纯文本</button>
+            <button class="seg-btn" type="button" data-mode="html" aria-pressed="false">HTML 片段</button>
+          </div>
+        </div>
+        <label class="sr-only" for="editor" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">文章内容编辑区</label>
+        <textarea id="editor" class="editor" spellcheck="false" aria-label="文章内容编辑区" placeholder="把写好的稿子粘进来，支持 # 标题、**加粗**、- 列表、> 引用、代码块和表格"></textarea>
+        <div class="panel-foot">
+          <span id="statChars" class="mono text-[12px] text-slate-500">0 字 · 0 个段落</span>
+          <div class="flex gap-2">
+            <button id="btnClear" class="mini-btn" type="button">清空</button>
+            <button id="btnSample2" class="mini-btn" type="button">用示例填充</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 预览区 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title"><span class="step-badge">2</span>手机预览</h2>
+          <div class="seg" role="group" aria-label="预览宽度">
+            <button class="seg-btn" type="button" data-w="375" aria-pressed="true">375</button>
+            <button class="seg-btn" type="button" data-w="414" aria-pressed="false">414</button>
+          </div>
+        </div>
+        <div class="bg-[#F5F8FA] px-4 py-5">
+          <div class="phone" id="phone">
+            <div class="phone-status">
+              <span>9:41</span>
+              <span class="flex items-center gap-[5px]">
+                <svg viewBox="0 0 24 24" class="h-[12px] w-[12px] shrink-0" fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round"><path d="M5 18v-3M10 18v-7M15 18v-11"/></svg>
+                <svg viewBox="0 0 24 24" class="h-[13px] w-[13px] shrink-0" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="8" width="16" height="9" rx="2.5"/><path d="M21 11.5v3"/></svg>
+              </span>
+            </div>
+            <div class="px-[18px] pb-3 pt-3">
+              <p id="wxTitle" class="text-[19px] font-bold leading-snug text-slate-900">未命名文章</p>
+              <div class="mt-2 flex items-center gap-2 text-[12px]">
+                <span id="wxAccount" class="font-semibold text-[#576B95]">我的公众号</span>
+                <span class="text-slate-300">·</span>
+                <span class="text-slate-400">今天 09:41</span>
+              </div>
+            </div>
+            <div class="mx-[18px] h-px bg-slate-100"></div>
+            <div id="wxBody" class="phone-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 样式面板 -->
+      <aside class="panel lg:col-span-2 xl:col-span-1">
+        <div class="panel-head">
+          <h2 class="panel-title"><span class="step-badge">3</span>样式设置</h2>
+          <button id="btnReset" class="mini-btn" type="button">恢复默认</button>
+        </div>
+        <div class="max-h-[620px] overflow-y-auto">
+          <div class="field-block">
+            <p class="field-label">主题皮肤</p>
+            <div class="theme-grid" id="themeGrid"></div>
+          </div>
+
+          <div class="field-block">
+            <p class="field-label">全篇主色 <b id="vColor">#07C160</b></p>
+            <div id="colorRow" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+
+          <div class="field-block pb-3">
+            <p class="field-label">正文字号 <b id="vFont">16px</b></p>
+            <input id="rFont" class="range" type="range" min="14" max="19" step="1" value="16" aria-label="正文字号" />
+            <p class="field-label mt-2">行高 <b id="vLine">1.75</b></p>
+            <input id="rLine" class="range" type="range" min="1.4" max="2.2" step="0.05" value="1.75" aria-label="行高" />
+            <p class="field-label mt-2">字间距 <b id="vSpace">1px</b></p>
+            <input id="rSpace" class="range" type="range" min="0" max="3" step="0.5" value="1" aria-label="字间距" />
+            <p class="field-label mt-2">段间距 <b id="vPara">16px</b></p>
+            <input id="rPara" class="range" type="range" min="6" max="30" step="2" value="16" aria-label="段间距" />
+          </div>
+
+          <div class="field-block pb-3">
+            <p class="field-label">小标题样式</p>
+            <div class="chip-row" id="headChips"></div>
+          </div>
+
+          <div class="field-block pb-3">
+            <p class="field-label">引用样式</p>
+            <div class="chip-row" id="quoteChips"></div>
+          </div>
+
+          <div class="field-block pb-3">
+            <p class="field-label">代码块配色</p>
+            <div class="chip-row" id="codeChips"></div>
+          </div>
+
+          <div class="field-block pb-3">
+            <label class="switch-row" for="cIndent">
+              <input type="checkbox" id="cIndent" />
+              正文首行缩进两字
+            </label>
+          </div>
+
+          <div class="field-block pb-4">
+            <p class="field-label">公众号名称</p>
+            <input id="inAccount" class="text-input" type="text" value="我的公众号" aria-label="公众号名称" />
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== 黄金参数 ===================== -->
+  <section class="mx-auto max-w-[1560px] px-5 pb-12">
+    <div class="mb-6 max-w-[720px]">
+      <h2 class="display text-[26px] font-bold leading-tight text-slate-900 md:text-[32px]">六个参数定下一篇文章的读感</h2>
+      <p class="mt-3 text-[15px] leading-relaxed text-slate-600">数值来自大量公众号的实测经验，改之前先想清楚要调哪一项。</p>
+    </div>
+    <div class="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="metric-card">
+        <p class="text-[12px] font-bold tracking-wide text-slate-400">正文字号</p>
+        <p class="metric-num mt-3">16<span>px</span></p>
+        <div class="mt-4 h-[6px] w-full overflow-hidden rounded-full bg-slate-100">
+          <div class="h-full rounded-full" style="width:62%;background:linear-gradient(90deg,#07C160,#34D399)"></div>
+        </div>
+        <p class="mt-3 text-[13.5px] leading-relaxed text-slate-500">15 到 17 号之间最稳，长文取小值，年轻化内容取大值。</p>
+      </div>
+      <div class="metric-card">
+        <p class="text-[12px] font-bold tracking-wide text-slate-400">行高</p>
+        <p class="metric-num mt-3">1.75<span>倍</span></p>
+        <div class="mt-4 h-[6px] w-full overflow-hidden rounded-full bg-slate-100">
+          <div class="h-full rounded-full" style="width:75%;background:linear-gradient(90deg,#1E6FEB,#60A5FA)"></div>
+        </div>
+        <p class="mt-3 text-[13.5px] leading-relaxed text-slate-500">1.5 偏挤、2.0 偏散，1.75 在手机上是公认的舒服区间。</p>
+      </div>
+      <div class="metric-card">
+        <p class="text-[12px] font-bold tracking-wide text-slate-400">字间距</p>
+        <p class="metric-num mt-3">1<span>px</span></p>
+        <div class="mt-4 h-[6px] w-full overflow-hidden rounded-full bg-slate-100">
+          <div class="h-full rounded-full" style="width:34%;background:linear-gradient(90deg,#F26B38,#FDB022)"></div>
+        </div>
+        <p class="mt-3 text-[13.5px] leading-relaxed text-slate-500">轻微拉开一点即可，加到 2px 以上会显得松散。</p>
+      </div>
+      <div class="metric-card">
+        <p class="text-[12px] font-bold tracking-wide text-slate-400">段间距</p>
+        <p class="metric-num mt-3">16<span>px</span></p>
+        <div class="mt-4 h-[6px] w-full overflow-hidden rounded-full bg-slate-100">
+          <div class="h-full rounded-full" style="width:53%;background:linear-gradient(90deg,#D64545,#F98080)"></div>
+        </div>
+        <p class="mt-3 text-[13.5px] leading-relaxed text-slate-500">段间距必须大于行高，段落之间才有清晰的分隔。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 使用步骤 ===================== -->
+  <section class="mx-auto max-w-[1560px] px-5 pb-12">
+    <div class="grid gap-8 rounded-[24px] border border-black/5 bg-white/70 p-6 backdrop-blur-xl md:p-10 lg:grid-cols-[.85fr_1.15fr]">
+      <div>
+        <p class="mono text-[11px] font-bold uppercase tracking-[.28em] text-[#0AA85C]">workflow</p>
+        <h2 class="display mt-3 text-[26px] font-bold leading-tight text-slate-900 md:text-[32px]">从草稿到公众号后台，只做三件事</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-slate-600">排版逻辑跑在浏览器里，不需要注册、不上传内容，关掉页面内容也不会外流。</p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <span class="rounded-lg bg-[#F1F3F5] px-3 py-[6px] text-[12.5px] font-semibold text-slate-600">复制的是富文本</span>
+          <span class="rounded-lg bg-[#F1F3F5] px-3 py-[6px] text-[12.5px] font-semibold text-slate-600">不是截图</span>
+        </div>
+      </div>
+      <div class="tl">
+        <div class="tl-item">
+          <span class="tl-num">1</span>
+          <div>
+            <h3 class="text-[17px] font-bold text-slate-900">粘内容，选主题</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-slate-600">把 Markdown 或纯文本贴进左侧输入框，在右侧挑一套主题；需要跟品牌色走就换主色，全篇层级会一起变。</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-num">2</span>
+          <div>
+            <h3 class="text-[17px] font-bold text-slate-900">对手机预览微调</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-slate-600">中间的手机框就是成稿效果。字号、行高、段间距边拖边看，标题和引用的骨架也能单独换。</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-num">3</span>
+          <div>
+            <h3 class="text-[17px] font-bold text-slate-900">复制，粘进后台</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-slate-600">点右上角的复制按钮，回到公众号图文编辑器直接粘贴。图片需要在后台重新上传一次，其余样式跟着内容一起过去。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 兼容对照 ===================== -->
+  <section class="mx-auto max-w-[1560px] px-5 pb-12">
+    <div class="mb-6 max-w-[760px]">
+      <h2 class="display text-[26px] font-bold leading-tight text-slate-900 md:text-[32px]">公众号会过滤掉什么，这里就避开了什么</h2>
+      <p class="mt-3 text-[15px] leading-relaxed text-slate-600">左边是粘贴进公众号后台会被剥掉或改写的写法，右边是本工具实际输出的做法。</p>
+    </div>
+    <div class="overflow-x-auto rounded-[18px] border border-black/5 bg-white shadow-[0_24px_50px_-46px_rgba(16,24,40,.9)]">
+      <table class="rule-table">
+        <thead>
+          <tr>
+            <th>会被过滤的写法</th>
+            <th>粘贴后的结果</th>
+            <th>本工具的输出</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>&lt;style&gt;</code> 标签与类名</td>
+            <td>样式表整块消失，只剩光秃秃的文字</td>
+            <td><span class="tag-ok">样式逐个内联到元素 style</span></td>
+          </tr>
+          <tr>
+            <td><code>&lt;div&gt;</code> 容器</td>
+            <td>标签被改写或丢弃，结构塌陷</td>
+            <td><span class="tag-ok">统一使用 section 与 p</span></td>
+          </tr>
+          <tr>
+            <td>CSS 变量 <code>var(--x)</code></td>
+            <td>取不到值，颜色与尺寸全部失效</td>
+            <td><span class="tag-ok">颜色尺寸写成具体值</span></td>
+          </tr>
+          <tr>
+            <td><code>position: absolute / fixed</code></td>
+            <td>定位失效，元素错位或叠在一起</td>
+            <td><span class="tag-ok">走正常文档流排版</span></td>
+          </tr>
+          <tr>
+            <td><code>@media</code> 与伪元素</td>
+            <td>整段被忽略，手机端表现不可控</td>
+            <td><span class="tag-ok">直接按手机宽度设计</span></td>
+          </tr>
+          <tr>
+            <td>style 里夹带换行与多余空格</td>
+            <td>引号内的样式可能整段失效</td>
+            <td><span class="tag-ok">压缩成单行并闭合分号</span></td>
+          </tr>
+          <tr>
+            <td>外链图片</td>
+            <td>发布后显示不出来</td>
+            <td><span class="tag-ok">提示你在后台重新上传</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== 常见问题 ===================== -->
+  <section class="mx-auto max-w-[1560px] px-5 pb-14">
+    <div class="grid gap-8 lg:grid-cols-[.72fr_1.28fr]">
+      <div>
+        <h2 class="display text-[26px] font-bold leading-tight text-slate-900 md:text-[32px]">复制之后常见的几个疑问</h2>
+        <p class="mt-3 text-[15px] leading-relaxed text-slate-600">都是样式进入公众号这条链路上的问题，先看这里再动手排查。</p>
+      </div>
+      <div>
+        <details class="faq" open>
+          <summary>为什么粘贴后还要重新上传图片？</summary>
+          <p class="faq-body">公众号的图片必须来自它自己的素材库，任何外部图片地址都显示不出来。这是平台限制，跟排版无关：在后台把图片重新插入一次即可，图片的圆角和间距会保留。</p>
+        </details>
+        <details class="faq">
+          <summary>为什么字体设置了却看不出变化？</summary>
+          <p class="faq-body">手机端的中文字体由系统决定，字号、字重、颜色和间距是真正生效的部分。所以这套工具靠字号层级、色块和留白来建立气质，而不是靠换字体。</p>
+        </details>
+        <details class="faq">
+          <summary>复制过去的行高和预览差一点点？</summary>
+          <p class="faq-body">公众号会在内容外再包一层容器，默认行高约 1.6 到 1.8，个别机型会和预览有极小的偏差。发布前用后台的预览功能在手机上确认一次，是最稳妥的做法。</p>
+        </details>
+        <details class="faq">
+          <summary>很长的文章一次粘贴会不会掉格式？</summary>
+          <p class="faq-body">内容越长，粘贴处理的耗时越长，个别浏览器会截断很长的富文本。超过五千字建议分两三次粘贴，每次粘完检查一下衔接处的间距。</p>
+        </details>
+        <details class="faq">
+          <summary>写好的内容会被传到服务器吗？</summary>
+          <p class="faq-body">不会。解析和渲染都在你自己的浏览器里完成，页面不发任何内容到外部，关掉页面后内容只留在本地。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-black/5 bg-white/70 px-5 py-7 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-3">
+      <p class="text-[13px] text-slate-500">排版工坊 · 内容与预览全部在本地完成，无需注册</p>
+      <p class="mono text-[12px] text-slate-400">快捷键 Ctrl / ⌘ + Enter 一键复制</p>
+    </div>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- 主题与预设 ---------------- */
+  var THEMES = [
+    {key:'green',  name:'微信绿',   primary:'#07C160', heading:'capsule',   quote:'fill',   desc:'清新自然'},
+    {key:'blue',   name:'商务蓝',   primary:'#1E6FEB', heading:'bar',       quote:'bar',    desc:'专业理性'},
+    {key:'ink',    name:'简约黑白', primary:'#23272F', heading:'underline', quote:'bar',    desc:'素净克制'},
+    {key:'orange', name:'暖阳橙',   primary:'#F26B38', heading:'number',    quote:'fill',   desc:'活力亲和'},
+    {key:'red',    name:'杂志红',   primary:'#D64545', heading:'center',    quote:'bar',    desc:'文艺张扬'},
+    {key:'cyan',   name:'花青',     primary:'#0E7490', heading:'double',    quote:'double', desc:'沉静书卷'}
+  ];
+
+  var HEAD_STYLES = [
+    {key:'capsule',   label:'胶囊色块'},
+    {key:'bar',       label:'左侧色条'},
+    {key:'underline', label:'下划线'},
+    {key:'number',    label:'编号'},
+    {key:'center',    label:'居中标题'}
+  ];
+
+  var QUOTE_STYLES = [
+    {key:'bar',    label:'左侧竖线'},
+    {key:'fill',   label:'背景填充'},
+    {key:'double', label:'上下双线'}
+  ];
+
+  var CODE_STYLES = [
+    {key:'light', label:'浅色底'},
+    {key:'dark',  label:'深色底'}
+  ];
+
+  var COLORS = ['#07C160','#1E6FEB','#D64545','#F26B38','#0E7490','#7C3AED','#111827'];
+
+  var SAMPLE = (document.getElementById('sampleSrc').textContent || '').replace(/^\s+|\s+$/g,'');
+
+  var state = {
+    mode:'md',
+    drafts:{md:SAMPLE, text:'', html:''},
+    theme:'green',
+    primary:'',
+    heading:'',
+    quote:'',
+    fontSize:16,
+    lineHeight:1.75,
+    letterSpacing:1,
+    paraSpacing:16,
+    indent:false,
+    codeDark:false,
+    account:'我的公众号',
+    width:375
+  };
+
+  var currentHtml = '';
+
+  /* ---------------- 工具函数 ---------------- */
+  function $(sel){ return document.querySelector(sel); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  function esc(s){
+    return String(s)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;');
+  }
+  function escAttr(s){
+    return esc(s).replace(/"/g,'&quot;');
+  }
+  function hexToRgb(h){
+    h = String(h).replace('#','');
+    if(h.length === 3){ h = h.charAt(0)+h.charAt(0)+h.charAt(1)+h.charAt(1)+h.charAt(2)+h.charAt(2); }
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+  function mixHex(hex, ratio){
+    var rgb = hexToRgb(hex);
+    function f(c){ var v = Math.round(255 + (c - 255) * ratio).toString(16); return v.length < 2 ? '0'+v : v; }
+    return '#' + f(rgb[0]) + f(rgb[1]) + f(rgb[2]);
+  }
+  function shadeHex(hex, ratio){
+    var rgb = hexToRgb(hex);
+    function f(c){ var v = Math.round(c * (1 - ratio)).toString(16); return v.length < 2 ? '0'+v : v; }
+    return '#' + f(rgb[0]) + f(rgb[1]) + f(rgb[2]);
+  }
+  /* style 压成单行，微信对 style 里的换行与多余空格很敏感 */
+  function st(obj){
+    var keys = Object.keys(obj), out = [];
+    for(var i = 0; i < keys.length; i++){
+      var v = obj[keys[i]];
+      if(v === undefined || v === null || v === ''){ continue; }
+      out.push(keys[i] + ':' + v);
+    }
+    return out.join(';');
+  }
+  function themeOf(key){
+    for(var i = 0; i < THEMES.length; i++){ if(THEMES[i].key === key){ return THEMES[i]; } }
+    return THEMES[0];
+  }
+
+  function buildTheme(){
+    var th = themeOf(state.theme);
+    var primary = state.primary || th.primary;
+    return {
+      key: th.key,
+      name: th.name,
+      primary: primary,
+      soft: mixHex(primary, .88),
+      softer: mixHex(primary, .95),
+      ink: '#141414',
+      text: '#3F3F3F',
+      mid: '#5B6470',
+      sub: '#8A8A8A',
+      line: '#E9ECEF',
+      strongInk: '#141414',
+      codeInlineBg: mixHex(primary, .93),
+      codeInlineInk: shadeHex(primary, .3)
+    };
+  }
+
+  /* ---------------- Markdown 解析 ---------------- */
+  function isBlockStart(line){
+    var t = line.trim();
+    if(!t){ return true; }
+    if(/^#{1,6}\s/.test(t)){ return true; }
+    if(/^```/.test(t)){ return true; }
+    if(/^\s*>\s?/.test(line)){ return true; }
+    if(/^\s*([-*+]|\d+[.)])\s+/.test(line)){ return true; }
+    if(/^!\[[^\]]*\]\([^)\s]+\)$/.test(t)){ return true; }
+    if(/^([-*_])\s*\1\s*\1[\s\-*_]*$/.test(t)){ return true; }
+    return false;
+  }
+
+  function splitRow(line){
+    var s = line.trim();
+    if(s.charAt(0) === '|'){ s = s.slice(1); }
+    if(s.charAt(s.length-1) === '|'){ s = s.slice(0,-1); }
+    return s.split('|').map(function(c){ return c.trim(); });
+  }
+
+  function mdToBlocks(src){
+    var lines = String(src).replace(/\r\n?/g,'\n').split('\n');
+    var blocks = [];
+    var i = 0;
+    while(i < lines.length){
+      var line = lines[i];
+      var trimmed = line.trim();
+
+      if(!trimmed){ i++; continue; }
+
+      /* 代码块 */
+      if(/^```/.test(trimmed)){
+        var lang = trimmed.slice(3).trim();
+        var buf = [];
+        i++;
+        while(i < lines.length && !/^```/.test(lines[i].trim())){ buf.push(lines[i]); i++; }
+        if(i < lines.length){ i++; }
+        blocks.push({type:'code', lang:lang, text:buf.join('\n')});
+        continue;
+      }
+
+      /* 分割线 */
+      if(/^([-*_])\s*\1\s*\1[\s\-*_]*$/.test(trimmed)){
+        blocks.push({type:'hr'});
+        i++;
+        continue;
+      }
+
+      /* 标题 */
+      var hm = trimmed.match(/^(#{1,6})\s+(.*)$/);
+      if(hm){
+        blocks.push({type:'h', level:hm[1].length, text:hm[2].trim()});
+        i++;
+        continue;
+      }
+
+      /* 引用 */
+      if(/^\s*>\s?/.test(line)){
+        var qbuf = [];
+        while(i < lines.length && /^\s*>\s?/.test(lines[i])){
+          qbuf.push(lines[i].replace(/^\s*>\s?/, ''));
+          i++;
+        }
+        blocks.push({type:'quote', text:qbuf.join('\n')});
+        continue;
+      }
+
+      /* 表格 */
+      if(trimmed.indexOf('|') > -1 && i + 1 < lines.length && /^\s*\|?[\s:|-]*-[\s:|-]*\|?[\s:|-]*$/.test(lines[i+1]) && lines[i+1].indexOf('-') > -1){
+        var head = splitRow(lines[i]);
+        i += 2;
+        var rows = [];
+        while(i < lines.length && lines[i].indexOf('|') > -1 && lines[i].trim()){
+          rows.push(splitRow(lines[i]));
+          i++;
+        }
+        blocks.push({type:'table', head:head, rows:rows});
+        continue;
+      }
+
+      /* 列表 */
+      if(/^\s*([-*+]|\d+[.)])\s+/.test(line)){
+        var ordered = /^\s*\d+[.)]\s+/.test(line);
+        var items = [];
+        while(i < lines.length && /^\s*([-*+]|\d+[.)])\s+/.test(lines[i])){
+          items.push(lines[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ''));
+          i++;
+          while(i < lines.length && lines[i].trim() && !isBlockStart(lines[i])){
+            items[items.length-1] += ' ' + lines[i].trim();
+            i++;
+          }
+        }
+        blocks.push({type:'list', ordered:ordered, items:items});
+        continue;
+      }
+
+      /* 独立成行的图片 */
+      var im = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+      if(im){
+        blocks.push({type:'img', alt:im[1], src:im[2]});
+        i++;
+        continue;
+      }
+
+      /* 段落 */
+      var pbuf = [trimmed];
+      i++;
+      while(i < lines.length && lines[i].trim() && !isBlockStart(lines[i])){
+        pbuf.push(lines[i].trim());
+        i++;
+      }
+      blocks.push({type:'p', text:pbuf.join('\n')});
+    }
+    return blocks;
+  }
+
+  /* ---------------- 行内渲染 ---------------- */
+  function inline(text, T){
+    var codes = [];
+    var s = String(text);
+    s = s.replace(/`([^`]+)`/g, function(m, p1){
+      codes.push(p1);
+      return '\u0001' + (codes.length - 1) + '\u0001';
+    });
+    s = esc(s);
+
+    /* 此处文本已经过 esc，URL 只需处理引号，避免 & 被二次转义 */
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function(m, alt, src){
+      var safeSrc = String(src).replace(/"/g, '&quot;');
+      return '<img src="' + safeSrc + '" alt="' + alt + '" style="' +
+        st({'width':'100%','max-width':'100%','height':'auto','display':'block','margin':'14px auto','border-radius':'6px'}) + '"/>';
+    });
+
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function(m, txt, href){
+      var safeHref = String(href).replace(/"/g, '&quot;');
+      return '<a href="' + safeHref + '" style="' +
+        st({color:T.primary,'text-decoration':'none','border-bottom':'1px solid ' + T.primary}) + '">' + txt + '</a>';
+    });
+
+    s = s.replace(/\*\*([^*]+)\*\*/g, function(m, t){
+      return '<strong style="' + st({'font-weight':'bold',color:T.strongInk}) + '">' + t + '</strong>';
+    });
+
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, function(m, pre, t){
+      return pre + '<em style="' + st({'font-style':'italic',color:T.text}) + '">' + t + '</em>';
+    });
+
+    s = s.replace(/~~([^~]+)~~/g, function(m, t){
+      return '<span style="' + st({'text-decoration':'line-through',color:T.sub}) + '">' + t + '</span>';
+    });
+
+    s = s.replace(/\u0001(\d+)\u0001/g, function(m, idx){
+      var code = esc(codes[parseInt(idx, 10)]);
+      return '<span style="' + st({
+        'background-color': T.codeInlineBg,
+        color: T.codeInlineInk,
+        padding: '2px 5px',
+        'border-radius': '3px',
+        'font-family': "'SF Mono',Menlo,Consolas,monospace",
+        'font-size': (state.fontSize - 1) + 'px'
+      }) + '">' + code + '</span>';
+    });
+
+    return s;
+  }
+
+  /* ---------------- 块级渲染 ---------------- */
+  function para(obj){
+    var base = {
+      margin: '0 0 ' + state.paraSpacing + 'px',
+      'font-size': state.fontSize + 'px',
+      'line-height': state.lineHeight,
+      'letter-spacing': state.letterSpacing + 'px',
+      color: '#3F3F3F',
+      'text-align': 'left',
+      'text-indent': state.indent ? '2em' : '0'
+    };
+    if(obj){ for(var k in obj){ if(Object.prototype.hasOwnProperty.call(obj, k)){ base[k] = obj[k]; } } }
+    return st(base);
+  }
+
+  function renderHeading(level, text, T, num){
+    var fs = state.fontSize;
+    var ls = state.letterSpacing;
+    var inner = inline(text, T);
+    var skin = state.heading || themeOf(state.theme).heading;
+
+    if(level === 1){
+      return '<section style="' + st({'margin':'0 0 24px','text-align':'center'}) + '">' +
+        '<p style="' + st({'margin':'0','font-size':(fs + 7) + 'px','font-weight':'bold',color:T.ink,'line-height':'1.45','letter-spacing':'0.5px'}) + '">' + inner + '</p>' +
+        '<section style="' + st({'width':'40px','height':'3px','border-radius':'2px','background-color':T.primary,'margin':'12px auto 0','font-size':'0','line-height':'0'}) + '">&nbsp;</section>' +
+        '</section>';
+    }
+
+    if(level === 2){
+      if(skin === 'capsule'){
+        return '<section style="' + st({'margin':'30px 0 14px'}) + '">' +
+          '<p style="' + st({'margin':'0','font-size':(fs + 1) + 'px','font-weight':'bold',color:'#ffffff','background-color':T.primary,'display':'inline-block','padding':'5px 14px','border-radius':'6px','line-height':'1.5','letter-spacing':ls + 'px'}) + '">' + inner + '</p>' +
+          '</section>';
+      }
+      if(skin === 'bar'){
+        return '<p style="' + st({'margin':'30px 0 14px','font-size':(fs + 1) + 'px','font-weight':'bold',color:T.ink,'line-height':'1.55','letter-spacing':ls + 'px','border-left':'4px solid ' + T.primary,'padding-left':'12px'}) + '">' + inner + '</p>';
+      }
+      if(skin === 'underline'){
+        return '<section style="' + st({'margin':'30px 0 14px','border-bottom':'1px solid ' + T.line,'padding-bottom':'9px'}) + '">' +
+          '<p style="' + st({'margin':'0','font-size':(fs + 1) + 'px','font-weight':'bold',color:T.ink,'line-height':'1.5','letter-spacing':ls + 'px'}) + '">' +
+          '<span style="' + st({'border-bottom':'3px solid ' + T.primary,'padding-bottom':'4px'}) + '">' + inner + '</span></p></section>';
+      }
+      if(skin === 'center'){
+        return '<section style="' + st({'margin':'32px 0 16px','text-align':'center'}) + '">' +
+          '<p style="' + st({'margin':'0','font-size':(fs + 2) + 'px','font-weight':'bold',color:T.ink,'line-height':'1.5','letter-spacing':'1px'}) + '">' + inner + '</p>' +
+          '<section style="' + st({'width':'28px','height':'2px','background-color':T.primary,'margin':'9px auto 0','font-size':'0','line-height':'0'}) + '">&nbsp;</section></section>';
+      }
+      return '<p style="' + st({'margin':'30px 0 14px','font-size':(fs + 1) + 'px','font-weight':'bold',color:T.ink,'line-height':'1.55','letter-spacing':ls + 'px'}) + '">' +
+        '<span style="' + st({'display':'inline-block','background-color':T.primary,color:'#ffffff','font-size':'13px','font-weight':'bold','border-radius':'5px',padding:'2px 8px','margin-right':'8px','line-height':'1.5'}) + '">' + num + '</span>' + inner + '</p>';
+    }
+
+    return '<p style="' + st({'margin':'20px 0 10px','font-size':fs + 'px','font-weight':'bold',color:T.ink,'line-height':'1.6','letter-spacing':ls + 'px'}) + '">' +
+      '<span style="' + st({color:T.primary,'font-weight':'bold'}) + '">\u258D</span>' + inner + '</p>';
+  }
+
+  function renderParagraph(text, T){
+    var body = inline(text, T).replace(/\n/g, '<br/>');
+    return '<p style="' + para() + '">' + body + '</p>';
+  }
+
+  function renderQuote(text, T){
+    var skin = state.quote || themeOf(state.theme).quote;
+    var lines = String(text).split('\n').filter(function(l){ return l.trim(); });
+    var body = lines.map(function(l, idx){
+      return '<p style="' + st({
+        margin: idx === lines.length - 1 ? '0' : '0 0 8px',
+        'font-size': state.fontSize + 'px',
+        'line-height': state.lineHeight,
+        'letter-spacing': state.letterSpacing + 'px',
+        color: T.mid
+      }) + '">' + inline(l, T) + '</p>';
+    }).join('');
+
+    var wrapStyle;
+    if(skin === 'fill'){
+      wrapStyle = {'margin':'0 0 ' + state.paraSpacing + 'px',padding:'14px 16px','background-color':T.soft,'border-radius':'8px'};
+    } else if(skin === 'double'){
+      wrapStyle = {'margin':'0 0 ' + state.paraSpacing + 'px',padding:'14px 4px','border-top':'2px solid ' + T.primary,'border-bottom':'2px solid ' + T.primary};
+    } else {
+      wrapStyle = {'margin':'0 0 ' + state.paraSpacing + 'px',padding:'13px 16px','background-color':T.softer,'border-left':'3px solid ' + T.primary,'border-radius':'0 6px 6px 0'};
+    }
+    return '<section style="' + st(wrapStyle) + '">' + body + '</section>';
+  }
+
+  function renderList(block, T){
+    var items = block.items;
+    var rows = items.map(function(it, idx){
+      var marker = block.ordered ? (idx + 1) + '.' : '\u2022';
+      return '<p style="' + st({
+        margin: idx === items.length - 1 ? '0' : '0 0 9px',
+        'padding-left': '22px',
+        'text-indent': '-22px',
+        'font-size': state.fontSize + 'px',
+        'line-height': state.lineHeight,
+        'letter-spacing': state.letterSpacing + 'px',
+        color: T.text
+      }) + '"><span style="' + st({color:T.primary,'font-weight':'bold'}) + '">' + marker + '</span>&nbsp;' + inline(it, T) + '</p>';
+    }).join('');
+    return '<section style="' + st({margin:'0 0 ' + state.paraSpacing + 'px'}) + '">' + rows + '</section>';
+  }
+
+  function renderCode(block){
+    var base = {
+      margin: '0',
+      padding: '14px 16px',
+      'border-radius': '8px',
+      'font-size': '13px',
+      'line-height': '1.75',
+      'font-family': "'SF Mono',Menlo,Consolas,monospace",
+      'white-space': 'pre-wrap',
+      'word-break': 'break-all'
+    };
+    if(state.codeDark){
+      base['background-color'] = '#282C34';
+      base.color = '#E4E7EB';
+    } else {
+      base['background-color'] = '#F6F7F9';
+      base.color = '#374151';
+      base.border = '1px solid #ECEEF1';
+    }
+    return '<section style="' + st({margin:'0 0 ' + state.paraSpacing + 'px'}) + '">' +
+      '<pre style="' + st(base) + '">' + esc(block.text) + '</pre></section>';
+  }
+
+  function renderHr(T){
+    return '<section style="' + st({margin:'26px 0',height:'0','border-top':'1px solid ' + T.line,'font-size':'0','line-height':'0'}) + '">&nbsp;</section>';
+  }
+
+  function renderImage(block){
+    var html = '<section style="' + st({margin:'0 0 ' + state.paraSpacing + 'px'}) + '">' +
+      '<img src="' + escAttr(block.src) + '" alt="' + escAttr(block.alt) + '" style="' +
+      st({'width':'100%','max-width':'100%','height':'auto','display':'block','border-radius':'6px'}) + '"/>';
+    if(block.alt){
+      html += '<p style="' + st({margin:'7px 0 0','text-align':'center','font-size':'13px','line-height':'1.6',color:'#8A8A8A'}) + '">' + esc(block.alt) + '</p>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function renderTable(block, T){
+    var thStyle = st({'border':'1px solid #E5E7EB','background-color':T.softer,padding:'9px 11px','text-align':'left',color:T.ink,'font-weight':'bold','line-height':'1.55'});
+    var tdStyle = st({'border':'1px solid #E5E7EB',padding:'9px 11px',color:T.text,'line-height':'1.55'});
+    var head = '<thead><tr>' + block.head.map(function(c){ return '<th style="' + thStyle + '">' + inline(c, T) + '</th>'; }).join('') + '</tr></thead>';
+    var body = '<tbody>' + block.rows.map(function(r){
+      return '<tr>' + r.map(function(c){ return '<td style="' + tdStyle + '">' + inline(c, T) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    return '<section style="' + st({margin:'0 0 ' + state.paraSpacing + 'px'}) + '">' +
+      '<table style="' + st({width:'100%','border-collapse':'collapse','font-size':(state.fontSize - 2) + 'px'}) + '">' + head + body + '</table></section>';
+  }
+
+  /* ---------------- HTML 片段清洗 ---------------- */
+  function sanitizeHtml(raw){
+    var s = String(raw);
+    s = s.replace(/<script[\s\S]*?<\/script>/gi, '');
+    s = s.replace(/<style[\s\S]*?<\/style>/gi, '');
+    s = s.replace(/<!--[\s\S]*?-->/g, '');
+    s = s.replace(/<div\b/gi, '<section');
+    s = s.replace(/<\/div>/gi, '</section>');
+    s = s.replace(/\s(class|id|name|data-[\w-]+)\s*=\s*"[^"]*"/gi, '');
+    s = s.replace(/\s(class|id|name|data-[\w-]+)\s*=\s*'[^']*'/gi, '');
+    s = s.replace(/<style[\s\S]*?<\/style>/gi, '');
+    return s;
+  }
+
+  /* ---------------- 组装文章 ---------------- */
+  function renderArticle(){
+    var T = buildTheme();
+    var src = state.drafts[state.mode] || '';
+    var wrapper = st({
+      'font-size': state.fontSize + 'px',
+      'line-height': state.lineHeight,
+      'letter-spacing': state.letterSpacing + 'px',
+      color: T.text,
+      'word-break': 'break-word'
+    });
+
+    if(state.mode === 'html'){
+      var clean = sanitizeHtml(src);
+      return {html:'<section style="' + wrapper + '">' + clean + '</section>', title:'未命名文章', theme:T};
+    }
+
+    var blocks = (state.mode === 'text')
+      ? src.replace(/\r\n?/g,'\n').split(/\n{2,}/).map(function(s){ return s.trim(); }).filter(Boolean).map(function(s){ return {type:'p', text:s}; })
+      : mdToBlocks(src);
+
+    var num = 0, title = '';
+    var parts = blocks.map(function(b){
+      if(b.type === 'h'){
+        if(!title && b.level <= 2){ title = b.text; }
+        if(b.level === 2){ num++; }
+        return renderHeading(b.level, b.text, T, pad2(num));
+      }
+      if(b.type === 'quote'){ return renderQuote(b.text, T); }
+      if(b.type === 'list'){ return renderList(b, T); }
+      if(b.type === 'code'){ return renderCode(b); }
+      if(b.type === 'hr'){ return renderHr(T); }
+      if(b.type === 'img'){ return renderImage(b); }
+      if(b.type === 'table'){ return renderTable(b, T); }
+      return renderParagraph(b.text, T);
+    });
+
+    return {html:'<section style="' + wrapper + '">' + parts.join('') + '</section>', title:title || '未命名文章', theme:T};
+  }
+
+  /* ---------------- 控件构建 ---------------- */
+  function buildThemeCards(){
+    var host = $('#themeGrid');
+    host.innerHTML = THEMES.map(function(t){
+      return '<button class="theme-card" type="button" data-theme="' + t.key + '" aria-pressed="false">' +
+        '<span class="theme-bar">' +
+          '<i style="width:44%;height:14px;background:' + t.primary + '"></i>' +
+          '<i style="width:26%;height:10px;background:' + mixHex(t.primary,.45) + '"></i>' +
+          '<i style="width:18%;height:6px;background:' + mixHex(t.primary,.7) + '"></i>' +
+        '</span>' +
+        '<span class="theme-name">' + t.name + '</span>' +
+        '<span class="theme-desc">' + t.desc + '</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function buildChips(host, list, group){
+    host.innerHTML = list.map(function(item){
+      return '<button class="chip" type="button" data-group="' + group + '" data-value="' + item.key + '" aria-pressed="false">' + item.label + '</button>';
+    }).join('');
+  }
+
+  function buildColors(){
+    var host = $('#colorRow');
+    host.innerHTML = COLORS.map(function(c){
+      return '<button class="swatch" type="button" data-color="' + c + '" aria-pressed="false" aria-label="主色 ' + c + '" style="background:' + c + '"></button>';
+    }).join('') +
+      '<span class="ml-1 flex items-center gap-2 text-[12px] text-slate-500">自定义' +
+      '<input type="color" id="cColor" value="#07C160" aria-label="自定义主色" style="width:30px;height:26px;border:1px solid rgba(16,24,40,.14);border-radius:8px;padding:2px;background:#fff;cursor:pointer" />' +
+      '</span>';
+  }
+
+  /* ---------------- 统一刷新 ---------------- */
+  function renderAll(){
+    var out = renderArticle();
+    currentHtml = out.html;
+
+    $('#wxBody').innerHTML = out.html;
+    $('#wxTitle').textContent = out.title;
+    $('#wxAccount').textContent = state.account || '我的公众号';
+    $('#phone').style.setProperty('--pw', state.width + 'px');
+
+    /* 统计 */
+    var plain = state.drafts[state.mode] || '';
+    var chars = plain.replace(/\s/g, '').length;
+    var paras = plain.split(/\n{2,}/).filter(function(s){ return s.trim(); }).length;
+    $('#statChars').textContent = chars + ' 字 · ' + paras + ' 个段落';
+
+    /* 主题卡 */
+    Array.prototype.forEach.call(document.querySelectorAll('.theme-card'), function(el){
+      el.setAttribute('aria-pressed', el.getAttribute('data-theme') === state.theme ? 'true' : 'false');
+    });
+
+    /* 主色 */
+    Array.prototype.forEach.call(document.querySelectorAll('.swatch'), function(el){
+      el.setAttribute('aria-pressed', el.getAttribute('data-color').toLowerCase() === (state.primary || out.theme.primary).toLowerCase() ? 'true' : 'false');
+    });
+    $('#cColor').value = (state.primary || out.theme.primary);
+    $('#vColor').textContent = (state.primary || out.theme.primary).toUpperCase();
+
+    /* chips */
+    var effHead = state.heading || themeOf(state.theme).heading;
+    var effQuote = state.quote || themeOf(state.theme).quote;
+    var effCode = state.codeDark ? 'dark' : 'light';
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(el){
+      var g = el.getAttribute('data-group');
+      var v = el.getAttribute('data-value');
+      var on = (g === 'head' && v === effHead) || (g === 'quote' && v === effQuote) || (g === 'code' && v === effCode);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    /* 输入格式 */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(el){
+      el.setAttribute('aria-pressed', el.getAttribute('data-mode') === state.mode ? 'true' : 'false');
+    });
+    /* 预览宽度 */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-w]'), function(el){
+      el.setAttribute('aria-pressed', parseInt(el.getAttribute('data-w'), 10) === state.width ? 'true' : 'false');
+    });
+
+    /* 数值控件 */
+    $('#rFont').value = state.fontSize;  $('#vFont').textContent = state.fontSize + 'px';
+    $('#rLine').value = state.lineHeight; $('#vLine').textContent = state.lineHeight.toFixed(2);
+    $('#rSpace').value = state.letterSpacing; $('#vSpace').textContent = state.letterSpacing + 'px';
+    $('#rPara').value = state.paraSpacing; $('#vPara').textContent = state.paraSpacing + 'px';
+    $('#cIndent').checked = state.indent;
+
+    /* 仅在内容不一致时回写，避免输入过程中光标被重置到末尾 */
+    var editorEl = $('#editor');
+    var draft = state.drafts[state.mode] || '';
+    if(editorEl.value !== draft){ editorEl.value = draft; }
+  }
+
+  var timer = null;
+  function schedule(){
+    if(timer){ clearTimeout(timer); }
+    timer = setTimeout(renderAll, 90);
+  }
+
+  /* ---------------- 复制 ---------------- */
+  function copyRich(html, plain){
+    return new Promise(function(resolve){
+      var ok = false;
+      try{
+        var onCopy = function(e){
+          try{
+            e.clipboardData.setData('text/html', html);
+            e.clipboardData.setData('text/plain', plain);
+            e.preventDefault();
+            ok = true;
+          }catch(err){ /* 忽略单次写入失败 */ }
+        };
+        document.addEventListener('copy', onCopy, true);
+        var ta = document.createElement('textarea');
+        ta.value = plain ? plain.slice(0, 1) : ' ';
+        ta.setAttribute('readonly','readonly');
+        ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        document.removeEventListener('copy', onCopy, true);
+      }catch(err){ /* 继续走剪贴板接口 */ }
+
+      if(ok){ resolve(true); return; }
+
+      try{
+        if(navigator.clipboard && window.ClipboardItem){
+          navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([html], {type:'text/html'}),
+            'text/plain': new Blob([plain || ''], {type:'text/plain'})
+          })]).then(function(){ resolve(true); }, function(){ resolve(false); });
+          return;
+        }
+      }catch(err){ /* 落到失败分支 */ }
+      resolve(false);
+    });
+  }
+
+  function selectPreview(){
+    var el = $('#wxBody');
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    if(sel){ sel.removeAllRanges(); sel.addRange(range); }
+  }
+
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  function setCopyState(mode, label){
+    var btn = $('#btnCopy');
+    btn.setAttribute('data-state', mode);
+    $('#copyLabel').textContent = label;
+  }
+
+  function flashCopy(){
+    setCopyState('done', '已复制，去粘贴吧');
+    toast('已复制为富文本，直接在公众号编辑器里粘贴即可');
+    clearTimeout(flashCopy._t);
+    flashCopy._t = setTimeout(function(){
+      setCopyState('', '一键复制到公众号');
+    }, 2400);
+  }
+
+  /* ---------------- 导出 ---------------- */
+  function exportHtml(){
+    var out = renderArticle();
+    var doc = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8" />' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1" />' +
+      '<title>' + esc(out.title) + '</title></head>' +
+      '<body style="margin:0;padding:16px;background:#ffffff;">' + out.html + '</body></html>';
+    var blob = new Blob([doc], {type:'text/html;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = (out.title || '公众号文章') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+    toast('已导出 HTML 文件，可再导入其它排版工具');
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  function bind(){
+    $('#editor').addEventListener('input', function(){
+      state.drafts[state.mode] = this.value;
+      schedule();
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(el){
+      el.addEventListener('click', function(){
+        state.drafts[state.mode] = $('#editor').value;
+        state.mode = el.getAttribute('data-mode');
+        renderAll();
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-w]'), function(el){
+      el.addEventListener('click', function(){
+        state.width = parseInt(el.getAttribute('data-w'), 10);
+        renderAll();
+      });
+    });
+
+    $('#themeGrid').addEventListener('click', function(e){
+      var card = e.target.closest('.theme-card');
+      if(!card){ return; }
+      state.theme = card.getAttribute('data-theme');
+      state.primary = '';
+      state.heading = '';
+      state.quote = '';
+      renderAll();
+    });
+
+    $('#colorRow').addEventListener('click', function(e){
+      var sw = e.target.closest('.swatch');
+      if(!sw){ return; }
+      state.primary = sw.getAttribute('data-color');
+      renderAll();
+    });
+    $('#colorRow').addEventListener('input', function(e){
+      if(e.target && e.target.id === 'cColor'){
+        state.primary = e.target.value;
+        schedule();
+      }
+    });
+
+    $('#headChips').addEventListener('click', function(e){
+      var c = e.target.closest('.chip');
+      if(!c){ return; }
+      var v = c.getAttribute('data-value');
+      state.heading = (state.heading === v) ? '' : v;
+      renderAll();
+    });
+    $('#quoteChips').addEventListener('click', function(e){
+      var c = e.target.closest('.chip');
+      if(!c){ return; }
+      var v = c.getAttribute('data-value');
+      state.quote = (state.quote === v) ? '' : v;
+      renderAll();
+    });
+    $('#codeChips').addEventListener('click', function(e){
+      var c = e.target.closest('.chip');
+      if(!c){ return; }
+      state.codeDark = (c.getAttribute('data-value') === 'dark');
+      renderAll();
+    });
+
+    $('#rFont').addEventListener('input', function(){ state.fontSize = parseInt(this.value, 10); renderAll(); });
+    $('#rLine').addEventListener('input', function(){ state.lineHeight = parseFloat(this.value); renderAll(); });
+    $('#rSpace').addEventListener('input', function(){ state.letterSpacing = parseFloat(this.value); renderAll(); });
+    $('#rPara').addEventListener('input', function(){ state.paraSpacing = parseInt(this.value, 10); renderAll(); });
+    $('#cIndent').addEventListener('change', function(){ state.indent = this.checked; renderAll(); });
+    $('#inAccount').addEventListener('input', function(){
+      state.account = this.value;
+      $('#wxAccount').textContent = state.account || '我的公众号';
+    });
+
+    $('#btnSample').addEventListener('click', loadSample);
+    $('#btnSample2').addEventListener('click', loadSample);
+    $('#btnClear').addEventListener('click', function(){
+      state.drafts[state.mode] = '';
+      renderAll();
+      toast('已清空输入框');
+    });
+
+    $('#btnCopy').addEventListener('click', function(){
+      if(!currentHtml){
+        setCopyState('fail', '还没有内容');
+        toast('先在左侧输入或载入一些内容');
+        setTimeout(function(){ setCopyState('', '一键复制到公众号'); }, 1800);
+        return;
+      }
+      copyRich(currentHtml, state.drafts[state.mode]).then(function(ok){
+        if(ok){ flashCopy(); }
+        else{
+          setCopyState('fail', '复制受限，请手动复制');
+          selectPreview();
+          toast('浏览器拦截了自动复制，已为你选中正文，按 Ctrl / ⌘ + C 即可');
+          setTimeout(function(){ setCopyState('', '一键复制到公众号'); }, 3200);
+        }
+      });
+    });
+
+    $('#btnExport').addEventListener('click', exportHtml);
+
+    $('#btnReset').addEventListener('click', function(){
+      state.theme = 'green';
+      state.primary = '';
+      state.heading = '';
+      state.quote = '';
+      state.fontSize = 16;
+      state.lineHeight = 1.75;
+      state.letterSpacing = 1;
+      state.paraSpacing = 16;
+      state.indent = false;
+      state.codeDark = false;
+      renderAll();
+      toast('已恢复到默认样式');
+    });
+
+    document.addEventListener('keydown', function(e){
+      if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
+        e.preventDefault();
+        $('#btnCopy').click();
+      }
+    });
+  }
+
+  function loadSample(){
+    state.mode = 'md';
+    state.drafts.md = SAMPLE;
+    renderAll();
+    toast('示例文章已载入，可直接点右上角复制');
+  }
+
+  /* ---------------- 初始化 ---------------- */
+  function init(){
+    buildThemeCards();
+    buildChips($('#headChips'), HEAD_STYLES, 'head');
+    buildChips($('#quoteChips'), QUOTE_STYLES, 'quote');
+    buildChips($('#codeChips'), CODE_STYLES, 'code');
+    buildColors();
+    bind();
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
